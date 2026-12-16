@@ -6,7 +6,7 @@ _PUSH = "self.__next_f.push("
 _CARD = re.compile(r"result-listing-\d+$")
 _ROW_ID = re.compile(r"[0-9a-zA-Z_]*")
 _DETAIL_HREF = re.compile(
-    r'href="(https://suchen\.mobile\.de/fahrzeuge/details\.html\?id=(\d+)[^"]*)"'
+    r'href="((?:https://suchen\.mobile\.de)?(?:/goto)?/fahrzeuge/details\.html\?id=(\d+)[^"]*)"'
 )
 
 
@@ -134,7 +134,10 @@ def _result_order(rows):
 def _detail_urls(parsed_html):
     urls = {}
     for match in _DETAIL_HREF.finditer(parsed_html):
-        urls.setdefault(int(match.group(2)), unescape(match.group(1)))
+        href = unescape(match.group(1))
+        if href.startswith("/"):
+            href = "https://suchen.mobile.de" + href
+        urls.setdefault(int(match.group(2)), href)
     return urls
 
 
